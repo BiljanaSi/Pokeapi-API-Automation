@@ -1,0 +1,345 @@
+{
+  "info": {
+    "_postman_id": "43ebe58f-0698-4a53-846e-2c67eb3858f7",
+    "name": "Pokemons",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "2633273",
+    "_collection_link": "https://go.postman.co/collection/2633273-43ebe58f-0698-4a53-846e-2c67eb3858f7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET Pokemons",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const loginRequest = {",
+              "    url: pm.environment.get(\"BASE_URL\") + \"auth/login\",",
+              "    method: \"POST\",",
+              "    header: {",
+              "        \"Content-Type\": \"application/json\"",
+              "    },",
+              "    body: {",
+              "        mode: \"raw\",",
+              "        raw: JSON.stringify({",
+              "            username: \"admin\",",
+              "            password: \"infinum\"",
+              "        })",
+              "    }",
+              "};",
+              "",
+              "pm.sendRequest(loginRequest, function (err, res) {",
+              "    if (err) {",
+              "        console.log(err);",
+              "        return;",
+              "    }",
+              "",
+              "    const loginResponse = res.json();",
+              "    pm.environment.set(\"TOKEN\", loginResponse.token);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var data = pm.response.json();",
+              "pm.environment.set(\"BULBASAUR_URL\", data.results[0].url)",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://pokeapi.co/api/v2/pokemon/?BASE_EXPERIANCE={{BASE_EXPERIANCE}}",
+          "protocol": "https",
+          "host": [
+            "pokeapi",
+            "co"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "pokemon",
+            ""
+          ],
+          "query": [
+            {
+              "key": "BASE_EXPERIANCE",
+              "value": "{{BASE_EXPERIANCE}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET BULBASAUR_URL",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Base experience\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.base_experience).to.not.be.null;",
+              "    pm.expect(jsonData.base_experience).to.eql(64);",
+              "",
+              "    let ability1 = jsonData.abilities.find(item => item.slot === 1);",
+              "    pm.expect(ability1.ability.name).to.eql(\"overgrow\");",
+              "",
+              "    //pm.expect(jsonData.abilities[0].ability.name).to.eql(\"overgrow\");",
+              "",
+              "    let ability2 = jsonData.abilities.find(item => item.slot === 3);",
+              "    pm.expect(ability2.ability.name).to.eql(\"chlorophyll\");",
+              "",
+              "    pm.expect(jsonData.weight).to.eql(69);",
+              "",
+              "    //add other expected values here",
+              " ",
+              "    let move2 = jsonData.moves.find(item => item.move.url === \"https://pokeapi.co/api/v2/move/15/\");",
+              "    pm.expect(move2.move.name).to.eql(\"cut\");",
+              "",
+              "    let cut = jsonData.moves.find(item => item.move.name === \"bind\");",
+              "",
+              "    let methods2 = cut.version_group_details.map(detail =>",
+              "        detail.move_learn_method.name",
+              "    );",
+              "    ",
+              "    pm.test(\"cut ima  tutor i tutor method\", function () {",
+              "        pm.expect(methods2).to.include(\"tutor\");",
+              "        pm.expect(methods2).to.include(\"tutor\");",
+              "    });",
+              "",
+              "    pm.test(\"Postoji abilities array\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.abilities).to.be.an(\"array\").that.is.not.empty;",
+              "   });",
+              "",
+              "   pm.test(\"Pokemon ima barem jednu ability\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.abilities.length).to.be.above(0);",
+              "   });",
+              "    ",
+              "    pm.test(\"Ime pokemona je bulbasaur\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.name).to.eql(\"bulbasaur\");",
+              "    });",
+              "",
+              "    pm.test(\"Pokemon ima tip\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.types).to.be.an(\"array\").that.is.not.empty;",
+              "     });",
+              "",
+              "     pm.test(\"Ability ima URL\", function () {",
+              "     const jsonData = pm.response.json();",
+              "     pm.expect(jsonData.abilities[0].ability.url).to.be.a(\"string\");",
+              "     });",
+              "",
+              "    ////////////////////////////////////////////////////////////////////////////////////////////////",
+              "    ",
+              "    let move1 = jsonData.moves.find(item => item.move.url === \"https://pokeapi.co/api/v2/move/13/\");",
+              "    pm.expect(move1.move.name).to.eql(\"razor-wind\");",
+              "",
+              "    let swordsDance = jsonData.moves.find(item => item.move.name === \"swords-dance\");",
+              "",
+              "    let methods = swordsDance.version_group_details.map(detail =>",
+              "        detail.move_learn_method.name",
+              "    );",
+              "",
+              "    pm.test(\"swords-dance ima machine i tutor method\", function () {",
+              "        pm.expect(methods).to.include(\"machine\");",
+              "        pm.expect(methods).to.include(\"tutor\");",
+              "    });",
+              "",
+              "    pm.test(\"moves has proper structure\", function (){",
+              "        jsonData.moves.forEach(item => {",
+              "            pm.expect(item.move).to.have.property(\"name\");",
+              "            pm.expect(item.move).to.have.property(\"url\");",
+              "        });",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BULBASAUR_URL}}?BASE_EXPERIANCE",
+          "host": [
+            "{{BULBASAUR_URL}}"
+          ],
+          "query": [
+            {
+              "key": "BASE_EXPERIANCE",
+              "value": null
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ability",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"JSON response has all necessary fields\", function () {",
+              "    let jsonData = pm.response.json();",
+              "",
+              "    pm.expect(jsonData).to.have.property(\"effect_entries\");",
+              "    pm.expect(jsonData).to.have.property(\"flavor_text_entries\");",
+              "    pm.expect(jsonData).to.have.property(\"generation\");",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.expect(jsonData).to.have.property(\"is_main_series\");",
+              "    pm.expect(jsonData).to.have.property(\"name\");",
+              "    pm.expect(jsonData).to.have.property(\"names\");",
+              "    pm.expect(jsonData).to.have.property(\"pokemon\");",
+              "    ",
+              "    jsonData.effect_entries.forEach(item => {",
+              "        pm.expect(item).to.have.property(\"effect\");",
+              "        pm.expect(item).to.have.property(\"language\");",
+              "        pm.expect(item).to.have.property(\"short_effect\");",
+              "        pm.expect(item.language).to.have.property(\"name\")",
+              "        pm.expect(item.language).to.have.property(\"url\")",
+              "        pm.expect(item.effect).to.be.a(\"string\").and.not.empty;",
+              "    });",
+              "",
+              "    jsonData.flavor_text_entries.forEach(item => {",
+              "        pm.expect(item).to.have.property(\"flavor_text\");",
+              "        pm.expect(item).to.have.property(\"language\");",
+              "        pm.expect(item).to.have.property(\"version_group\");",
+              "        pm.expect(item.language).to.have.property(\"name\")",
+              "        pm.expect(item.language).to.have.property(\"url\")",
+              "        pm.expect(item.version_group).to.have.property(\"name\")",
+              "        pm.expect(item.version_group).to.have.property(\"url\")",
+              "    });",
+              "",
+              "    //add other expected properties here",
+              "     pm.expect(jsonData.effect_entries).to.be.an(\"array\");",
+              "     pm.expect(jsonData.flavor_text_entries).to.be.an(\"array\");",
+              "     pm.expect(jsonData.names).to.be.an(\"array\");",
+              "     pm.expect(jsonData.pokemon).to.be.an(\"array\");",
+              "",
+              "     pm.expect(jsonData.generation.name).to.be.a(\"string\");",
+              "     pm.expect(jsonData.generation.url).to.be.a(\"string\");",
+              "",
+              "    jsonData.names.forEach(item => {",
+              "    pm.expect(item).to.have.property(\"name\");",
+              "    pm.expect(item).to.have.property(\"language\");",
+              "    pm.expect(item.language).to.have.property(\"name\")",
+              "    pm.expect(item.language).to.have.property(\"url\")",
+              "    });",
+              "",
+              "    jsonData.pokemon.forEach(item => {",
+              "    pm.expect(item).to.have.property(\"pokemon\");",
+              "    pm.expect(item).to.have.property(\"slot\");",
+              "    pm.expect(item.pokemon).to.have.property(\"name\")",
+              "    pm.expect(item.pokemon).to.have.property(\"url\")",
+              "    });",
+              "",
+              "    pm.expect(jsonData.effect_entries.length).to.be.above(0);",
+              "    pm.expect(jsonData.names.length).to.be.above(0);   ",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://pokeapi.co/api/v2/ability/34",
+          "protocol": "https",
+          "host": [
+            "pokeapi",
+            "co"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "ability",
+            "34"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ability 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://pokeapi.co/api/v2/ability/124123",
+          "protocol": "https",
+          "host": [
+            "pokeapi",
+            "co"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "ability",
+            "124123"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
